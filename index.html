@@ -32,12 +32,13 @@
       width: 34px; height: 34px; border-radius: 10px; background: var(--accent);
       color: #111; display: grid; place-items: center; font-weight: 900;
     }
-    .user-bar { display: flex; align-items: center; gap: 12px; font-size: 0.9rem; flex-wrap: wrap; }
+    .user-bar { display: flex; align-items: center; gap: 10px; font-size: 0.9rem; flex-wrap: wrap; }
     .pill {
       padding: 6px 12px; border-radius: 999px; background: var(--card-2);
-      border: 1px solid var(--border); color: var(--text); display: flex; align-items: center; gap: 6px;
+      border: 1px solid var(--border); color: var(--text); display: flex; align-items: center; gap: 8px;
     }
-    .pill.yt-linked { border-color: #ff000077; color: #ff8a8a; }
+    .pill img { width: 22px; height: 22px; border-radius: 50%; object-fit: cover; }
+    .pill.yt-linked { border-color: #ff000077; color: #ffb4b4; }
 
     .container { max-width: 1120px; margin: 28px auto; padding: 0 18px; }
     .hidden { display: none !important; }
@@ -64,17 +65,19 @@
     .btn {
       padding: 11px 18px; border-radius: 10px; border: none; cursor: pointer;
       font-weight: 600; font-size: 0.95rem; transition: 0.15s ease; display: inline-flex;
-      align-items: center; justify-content: center; gap: 8px;
+      align-items: center; justify-content: center; gap: 10px;
     }
     .btn-primary { background: var(--accent); color: #111; }
     .btn-primary:hover { background: var(--accent-hover); }
+    .btn-google { background: #ffffff; color: #1f2937; }
+    .btn-google:hover { background: #f3f4f6; }
     .btn-yt { background: #ff0000; color: #fff; }
     .btn-yt:hover { background: #dc0000; }
     .btn-danger { background: var(--danger); color: #fff; }
     .btn-success { background: var(--success); color: #052e16; }
     .btn-ghost { background: var(--card-2); color: var(--text); border: 1px solid var(--border); }
 
-    .auth-wrapper { max-width: 440px; margin: 56px auto; }
+    .auth-wrapper, .link-wrapper { max-width: 480px; margin: 48px auto; }
     .tabs { display: flex; gap: 8px; margin-bottom: 18px; }
     .tab-btn {
       flex: 1; padding: 10px; border-radius: 10px; border: 1px solid var(--border);
@@ -116,6 +119,7 @@
     .rtmp-box code { color: var(--accent); word-break: break-all; }
     .status-msg { margin-top: 10px; font-size: 0.9rem; color: var(--accent); }
     .error-msg { margin-top: 10px; font-size: 0.9rem; color: #f87171; }
+    .divider { border-top: 1px solid var(--border); margin: 16px 0; }
   </style>
 </head>
 <body>
@@ -126,7 +130,7 @@
       <span>Streambee</span>
     </div>
     <div id="userBar" class="user-bar hidden">
-      <div id="ytHeaderPill" class="pill hidden"></div>
+      <div id="ytHeaderPill" class="pill yt-linked hidden"></div>
       <div id="userEmailPill" class="pill"></div>
       <button id="logoutBtn" class="btn btn-ghost">Logout</button>
     </div>
@@ -134,7 +138,7 @@
 
   <main class="container">
 
-    <!-- 1. AUTHENTICATION SECTION -->
+    <!-- 1. ACCOUNT SIGNUP / LOGIN (Firestore UARM) -->
     <section id="authSection" class="auth-wrapper card">
       <h2>Welcome to Streambee</h2>
       <p class="subtext">Create an account or log in once. You won't need to log in again.</p>
@@ -158,42 +162,40 @@
       </form>
     </section>
 
-    <!-- 2. LINK YOUTUBE SECTION (Once only) -->
-    <section id="linkYtSection" class="card hidden">
+    <!-- 2. LINK YOUTUBE ACCOUNT USING GOOGLE AUTH (Asked Once) -->
+    <section id="linkYtSection" class="link-wrapper card hidden">
       <h2>Link Your YouTube Account</h2>
       <p class="subtext">
-        Link your YouTube channel once. Streambee remembers it so you never need to link again.
+        Sign in with Google Auth once to connect your YouTube channel to Streambee. You won't be asked again.
       </p>
 
-      <div class="two-col">
-        <div class="form-grid">
-          <div>
-            <label>Recommended: Link with Google OAuth</label>
-            <p class="subtext" style="margin-bottom: 10px;">
-              Allows Streambee to automatically create YouTube Live broadcasts & upload thumbnails.
-            </p>
-          </div>
-          <button id="oauthLinkBtn" type="button" class="btn btn-yt">Sign in with Google / YouTube</button>
-        </div>
+      <div class="form-grid">
+        <!-- Primary Google OAuth Button -->
+        <button id="googleOAuthBtn" type="button" class="btn btn-google">
+          <svg width="18" height="18" viewBox="0 0 48 48" aria-hidden="true">
+            <path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/>
+            <path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/>
+            <path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/>
+            <path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/>
+          </svg>
+          Continue with Google to Link YouTube
+        </button>
 
-        <div class="form-grid" style="border-left: 1px solid var(--border); padding-left: 16px;">
-          <div>
-            <label for="ytHandleInput">Or Quick Link via YouTube @Handle / Channel ID</label>
-            <input id="ytHandleInput" type="text" placeholder="@YourChannel or UC..." />
-          </div>
-          <button id="linkHandleBtn" type="button" class="btn btn-ghost">Link via Handle</button>
-        </div>
+        <!-- Firebase Google Auth Alternative -->
+        <button id="firebaseGoogleBtn" type="button" class="btn btn-ghost">
+          Link via Firebase Google Auth
+        </button>
       </div>
+
       <div id="ytFeedback"></div>
     </section>
 
-    <!-- 3. MAIN DASHBOARD -->
+    <!-- 3. MAIN DASHBOARD (HORIZONAL 16:9 STREAM + GO LIVE) -->
     <section id="dashboardSection" class="hidden">
 
-      <!-- Create Horizontal Stream -->
       <div class="card">
         <h2>Create Stream (Horizontal 16:9)</h2>
-        <p class="subtext">Set your 16:9 thumbnail, schedule date & time, title, description, or go live immediately.</p>
+        <p class="subtext">Upload a 16:9 thumbnail, set schedule date & time, add title & description, and go live.</p>
 
         <div class="two-col">
           <form id="streamForm" class="form-grid">
@@ -207,11 +209,11 @@
             </div>
             <div>
               <label for="streamTitle">Stream Title</label>
-              <input id="streamTitle" type="text" placeholder="My Awesome Horizontal Stream" required />
+              <input id="streamTitle" type="text" placeholder="My Horizontal Live Stream" required />
             </div>
             <div>
               <label for="streamDesc">Description</label>
-              <textarea id="streamDesc" placeholder="Tell viewers what this live stream is about..." required></textarea>
+              <textarea id="streamDesc" placeholder="Describe your stream..." required></textarea>
             </div>
             <div style="display: flex; gap: 10px; flex-wrap: wrap;">
               <button type="submit" class="btn btn-primary">Save & Schedule Stream</button>
@@ -257,10 +259,10 @@
         <div id="studioFeedback" class="status-msg"></div>
       </div>
 
-      <!-- Scheduled Streams List -->
+      <!-- Scheduled Streams -->
       <div class="card">
         <h2>Your Scheduled Horizontal Streams</h2>
-        <p class="subtext">Click "Go Live" on any scheduled stream to launch the 16:9 broadcast studio.</p>
+        <p class="subtext">Launch the 16:9 studio directly from any scheduled stream.</p>
         <div id="streamsList" class="stream-list"></div>
       </div>
 
@@ -272,6 +274,9 @@
     import {
       getFirestore, collection, query, where, getDocs, addDoc, updateDoc, doc
     } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+    import {
+      getAuth, GoogleAuthProvider, signInWithPopup
+    } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 
     const firebaseConfig = {
       apiKey: "AIzaSyDPm2za3Ho0Hd8Henuhq0KxAHyUQh-Hi-U",
@@ -284,11 +289,11 @@
       measurementId: "G-6ZP1FPMKSJ"
     };
 
-    const YOUTUBE_API_KEY = "AIzaSyD7JDCs5jfuy7f5_74gpjxGoqoAbUmKHVM";
     const GOOGLE_OAUTH_CLIENT_ID = "42233972306-1r36rvaj2mhflf44ppnbckq58lq0mvcv.apps.googleusercontent.com";
 
     const app = initializeApp(firebaseConfig);
     const db = getFirestore(app);
+    const auth = getAuth(app);
 
     const SESSION_KEY = "streambee_user_session";
 
@@ -331,7 +336,7 @@
     let secondsLive = 0;
     let activeBroadcastId = null;
 
-    // --- 1. PERSISTENT SESSION ---
+    // --- 1. PERSISTENT LOGIN STATE ---
     function loadSession() {
       const saved = localStorage.getItem(SESSION_KEY);
       if (saved) currentUser = JSON.parse(saved);
@@ -364,13 +369,15 @@
         linkYtSection.classList.add("hidden");
         dashboardSection.classList.remove("hidden");
         ytHeaderPill.classList.remove("hidden");
-        ytHeaderPill.className = "pill yt-linked";
-        ytHeaderPill.textContent = `YouTube: ${currentUser.youtubeChannelTitle || "Linked"}`;
+        ytHeaderPill.innerHTML = `
+          ${currentUser.youtubeThumbnail ? `<img src="${currentUser.youtubeThumbnail}" alt="YT" />` : ""}
+          <span>YouTube: ${escapeHtml(currentUser.youtubeChannelTitle || "Linked")}</span>
+        `;
         loadScheduledStreams();
       }
     }
 
-    // --- 2. SIGNUP / LOGIN (UARM COLLECTION) ---
+    // --- 2. ACCOUNT SIGNUP / LOGIN (FIRESTORE UARM) ---
     tabSignup.onclick = () => {
       authMode = "signup";
       tabSignup.classList.add("active");
@@ -400,10 +407,10 @@
 
         if (authMode === "signup") {
           if (!snap.empty) {
-            authFeedback.innerHTML = `<div class="error-msg">An account with this Email already exists. Please log in.</div>`;
+            authFeedback.innerHTML = `<div class="error-msg">Email already exists. Please log in.</div>`;
             return;
           }
-          const newUserPayload = {
+          const newUser = {
             Email: email,
             Password: password,
             Type: "Streambee",
@@ -411,11 +418,12 @@
             youtubeLinked: false,
             youtubeChannelId: "",
             youtubeChannelTitle: "",
-            youtubeLinkedVia: "",
+            youtubeThumbnail: "",
+            youtubeGoogleEmail: "",
             createdAt: new Date().toISOString()
           };
-          const docRef = await addDoc(uarmRef, newUserPayload);
-          saveSession({ docId: docRef.id, ...newUserPayload });
+          const docRef = await addDoc(uarmRef, newUser);
+          saveSession({ docId: docRef.id, ...newUser });
           renderAppState();
         } else {
           if (snap.empty) {
@@ -434,7 +442,8 @@
             youtubeLinked: Boolean(data.youtubeLinked),
             youtubeChannelId: data.youtubeChannelId || "",
             youtubeChannelTitle: data.youtubeChannelTitle || "",
-            youtubeLinkedVia: data.youtubeLinkedVia || ""
+            youtubeThumbnail: data.youtubeThumbnail || "",
+            youtubeGoogleEmail: data.youtubeGoogleEmail || ""
           });
           renderAppState();
         }
@@ -450,38 +459,79 @@
       renderAppState();
     };
 
-    // --- 3. LINK YOUTUBE ACCOUNT ONCE ---
-    async function persistYouTubeLink(channelId, channelTitle, linkedVia, accessToken = "") {
-      const userDocRef = doc(db, "UARM", currentUser.docId);
-      await updateDoc(userDocRef, {
+    // --- 3. LINK YOUTUBE WITH GOOGLE AUTH (ONCE ONLY) ---
+    async function finalizeYouTubeLinkWithToken(accessToken, fallbackGoogleEmail = "") {
+      ytFeedback.innerHTML = `<div class="status-msg">Fetching your Google & YouTube channel...</div>`;
+
+      // Fetch Google user profile
+      let googleEmail = fallbackGoogleEmail;
+      try {
+        const uRes = await fetch("https://www.googleapis.com/oauth2/v3/userinfo", {
+          headers: { Authorization: `Bearer ${accessToken}` }
+        });
+        if (uRes.ok) {
+          const uData = await uRes.json();
+          googleEmail = uData.email || googleEmail;
+        }
+      } catch (_) {}
+
+      // Fetch YouTube channel owned by this Google account
+      const ytRes = await fetch("https://www.googleapis.com/youtube/v3/channels?part=snippet&mine=true", {
+        headers: { Authorization: `Bearer ${accessToken}` }
+      });
+      const ytData = await ytRes.json();
+
+      if (!ytRes.ok) {
+        throw new Error(ytData.error?.message || "YouTube API request failed.");
+      }
+      if (!ytData.items || ytData.items.length === 0) {
+        throw new Error("No YouTube channel found on this Google account. Create a YouTube channel first.");
+      }
+
+      const ch = ytData.items[0];
+      const channelId = ch.id;
+      const channelTitle = ch.snippet.title;
+      const channelThumb = ch.snippet.thumbnails?.default?.url || "";
+
+      // Save permanently to Firestore UARM document
+      await updateDoc(doc(db, "UARM", currentUser.docId), {
         youtubeLinked: true,
         youtubeChannelId: channelId,
         youtubeChannelTitle: channelTitle,
-        youtubeLinkedVia: linkedVia
+        youtubeThumbnail: channelThumb,
+        youtubeGoogleEmail: googleEmail
       });
 
       currentUser.youtubeLinked = true;
       currentUser.youtubeChannelId = channelId;
       currentUser.youtubeChannelTitle = channelTitle;
-      currentUser.youtubeLinkedVia = linkedVia;
-      if (accessToken) {
-        currentUser.ytAccessToken = accessToken;
-        currentUser.ytTokenTime = Date.now();
-      }
+      currentUser.youtubeThumbnail = channelThumb;
+      currentUser.youtubeGoogleEmail = googleEmail;
+      currentUser.ytAccessToken = accessToken;
+      currentUser.ytTokenTime = Date.now();
 
       saveSession(currentUser);
       renderAppState();
     }
 
-    function requestOAuthToken(promptMode = "consent") {
+    function requestGisToken(promptMode = "consent") {
       return new Promise((resolve, reject) => {
+        if (window.location.protocol === "file:") {
+          reject(new Error("Google Auth cannot run on file://. Host on http://localhost or https://."));
+          return;
+        }
         if (!window.google?.accounts?.oauth2) {
-          reject(new Error("Google Identity Services script still loading. Try again in a moment."));
+          reject(new Error("Google Identity script not loaded yet. Please wait a second and try again."));
           return;
         }
         const client = google.accounts.oauth2.initTokenClient({
           client_id: GOOGLE_OAUTH_CLIENT_ID,
-          scope: "https://www.googleapis.com/auth/youtube https://www.googleapis.com/auth/youtube.force-ssl",
+          scope: [
+            "https://www.googleapis.com/auth/youtube",
+            "https://www.googleapis.com/auth/youtube.force-ssl",
+            "https://www.googleapis.com/auth/userinfo.email",
+            "https://www.googleapis.com/auth/userinfo.profile"
+          ].join(" "),
           prompt: promptMode,
           callback: (resp) => {
             if (resp.error) reject(new Error(resp.error_description || resp.error));
@@ -493,61 +543,46 @@
     }
 
     async function ensureValidAccessToken() {
-      const oneHour = 50 * 60 * 1000;
-      if (currentUser?.ytAccessToken && currentUser?.ytTokenTime && (Date.now() - currentUser.ytTokenTime < oneHour)) {
+      const fiftyMins = 50 * 60 * 1000;
+      if (currentUser?.ytAccessToken && currentUser?.ytTokenTime && (Date.now() - currentUser.ytTokenTime < fiftyMins)) {
         return currentUser.ytAccessToken;
       }
-      const token = await requestOAuthToken("");
+      const token = await requestGisToken("");
       currentUser.ytAccessToken = token;
       currentUser.ytTokenTime = Date.now();
       saveSession(currentUser);
       return token;
     }
 
-    document.getElementById("oauthLinkBtn").onclick = async () => {
-      ytFeedback.innerHTML = `<div class="status-msg">Opening Google / YouTube Sign-In...</div>`;
+    // Method A: Google OAuth 2.0 (using your provided Client ID)
+    document.getElementById("googleOAuthBtn").onclick = async () => {
+      ytFeedback.innerHTML = `<div class="status-msg">Opening Google Auth...</div>`;
       try {
-        const token = await requestOAuthToken("consent");
-        const res = await fetch("https://www.googleapis.com/youtube/v3/channels?part=snippet&mine=true", {
-          headers: { Authorization: `Bearer ${token}` }
-        });
-        const data = await res.json();
-        if (data.items?.length) {
-          const ch = data.items[0];
-          await persistYouTubeLink(ch.id, ch.snippet.title, "oauth", token);
-        } else {
-          ytFeedback.innerHTML = `<div class="error-msg">No YouTube channel found on this Google account.</div>`;
-        }
+        const token = await requestGisToken("consent");
+        await finalizeYouTubeLinkWithToken(token);
       } catch (err) {
-        ytFeedback.innerHTML = `<div class="error-msg">OAuth Error: ${err.message}</div>`;
+        ytFeedback.innerHTML = `<div class="error-msg">${err.message}</div>`;
       }
     };
 
-    document.getElementById("linkHandleBtn").onclick = async () => {
-      const raw = document.getElementById("ytHandleInput").value.trim();
-      if (!raw) {
-        ytFeedback.innerHTML = `<div class="error-msg">Enter your YouTube @handle or Channel ID.</div>`;
-        return;
-      }
-      ytFeedback.innerHTML = `<div class="status-msg">Verifying YouTube channel...</div>`;
+    // Method B: Firebase GoogleAuthProvider (with YouTube scopes)
+    document.getElementById("firebaseGoogleBtn").onclick = async () => {
+      ytFeedback.innerHTML = `<div class="status-msg">Opening Firebase Google Auth...</div>`;
       try {
-        const url = raw.startsWith("UC")
-          ? `https://www.googleapis.com/youtube/v3/channels?part=snippet&id=${encodeURIComponent(raw)}&key=${YOUTUBE_API_KEY}`
-          : `https://www.googleapis.com/youtube/v3/channels?part=snippet&forHandle=${encodeURIComponent(raw.startsWith("@") ? raw : "@" + raw)}&key=${YOUTUBE_API_KEY}`;
-        const res = await fetch(url);
-        const data = await res.json();
-        if (data.items?.length) {
-          const ch = data.items[0];
-          await persistYouTubeLink(ch.id, ch.snippet.title, "handle");
-        } else {
-          ytFeedback.innerHTML = `<div class="error-msg">Channel not found on YouTube.</div>`;
-        }
+        const provider = new GoogleAuthProvider();
+        provider.addScope("https://www.googleapis.com/auth/youtube");
+        provider.addScope("https://www.googleapis.com/auth/youtube.force-ssl");
+        const result = await signInWithPopup(auth, provider);
+        const credential = GoogleAuthProvider.credentialFromResult(result);
+        const token = credential?.accessToken;
+        if (!token) throw new Error("No OAuth access token returned by Firebase.");
+        await finalizeYouTubeLinkWithToken(token, result.user?.email || "");
       } catch (err) {
-        ytFeedback.innerHTML = `<div class="error-msg">YouTube lookup error: ${err.message}</div>`;
+        ytFeedback.innerHTML = `<div class="error-msg">Firebase Google Auth Error: ${err.message}</div>`;
       }
     };
 
-    // --- 4. THUMBNAIL & YOUTUBE LIVE BROADCAST CREATION ---
+    // --- 4. HORIZONTAL 16:9 THUMBNAIL & STREAM SCHEDULING ---
     streamThumb.onchange = (e) => {
       const file = e.target.files[0];
       if (!file) return;
@@ -567,7 +602,6 @@
       const token = await ensureValidAccessToken();
       const isoStart = new Date(scheduleTime).toISOString();
 
-      // 1. Create Broadcast
       const bRes = await fetch("https://www.googleapis.com/youtube/v3/liveBroadcasts?part=snippet,status,contentDetails", {
         method: "POST",
         headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json" },
@@ -580,7 +614,6 @@
       const broadcast = await bRes.json();
       if (!bRes.ok) throw new Error(broadcast.error?.message || "Failed to create YouTube broadcast");
 
-      // 2. Create Stream Key (1080p Horizontal)
       const sRes = await fetch("https://www.googleapis.com/youtube/v3/liveStreams?part=snippet,cdn", {
         method: "POST",
         headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json" },
@@ -592,13 +625,11 @@
       const stream = await sRes.json();
       if (!sRes.ok) throw new Error(stream.error?.message || "Failed to create YouTube stream key");
 
-      // 3. Bind Stream to Broadcast
       await fetch(`https://www.googleapis.com/youtube/v3/liveBroadcasts/bind?id=${broadcast.id}&part=id,contentDetails&streamId=${stream.id}`, {
         method: "POST",
         headers: { Authorization: `Bearer ${token}` }
       });
 
-      // 4. Upload Thumbnail
       if (thumbFile) {
         await fetch(`https://www.googleapis.com/upload/youtube/v3/thumbnails/set?videoId=${broadcast.id}`, {
           method: "POST",
@@ -625,16 +656,13 @@
         return;
       }
 
-      streamFeedback.innerHTML = `<div class="status-msg">Saving stream & syncing with YouTube...</div>`;
+      streamFeedback.innerHTML = `<div class="status-msg">Saving stream & creating YouTube Broadcast...</div>`;
 
       let ytInfo = { ytBroadcastId: "", rtmpUrl: "", streamKey: "" };
       try {
-        if (currentUser.youtubeLinkedVia === "oauth") {
-          ytInfo = await createYouTubeScheduledBroadcast(title, description, scheduleTime, selectedThumbFile);
-        }
+        ytInfo = await createYouTubeScheduledBroadcast(title, description, scheduleTime, selectedThumbFile);
       } catch (ytErr) {
-        console.warn("YouTube Broadcast API notice:", ytErr);
-        streamFeedback.innerHTML = `<div class="error-msg">Saved to Streambee, but YouTube API returned: ${ytErr.message}</div>`;
+        streamFeedback.innerHTML = `<div class="error-msg">Saved to Streambee, YouTube API notice: ${ytErr.message}</div>`;
       }
 
       try {
@@ -653,10 +681,8 @@
           createdAt: new Date().toISOString()
         });
 
-        if (!ytInfo.ytBroadcastId && currentUser.youtubeLinkedVia !== "oauth") {
-          streamFeedback.innerHTML = `<div class="status-msg">Stream scheduled in Streambee!</div>`;
-        } else if (ytInfo.ytBroadcastId) {
-          streamFeedback.innerHTML = `<div class="status-msg">Scheduled in Streambee & YouTube Live (Broadcast ID: ${ytInfo.ytBroadcastId})!</div>`;
+        if (ytInfo.ytBroadcastId) {
+          streamFeedback.innerHTML = `<div class="status-msg">Scheduled on Streambee & YouTube Live (ID: ${ytInfo.ytBroadcastId})!</div>`;
         }
 
         streamForm.reset();
